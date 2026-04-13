@@ -94,6 +94,33 @@ const controller1a1 = {
         }
     },
 
+    deletedList: async (req, res) => {
+        try {
+            const data = await Model1a1.findDeleted();
+            res.status(200).json({
+                success: true,
+                message: "Data Tabel 1.A.1 Terhapus (Sampah) Berhasil Diambil",
+                data: data
+            });
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ success: false, message: "Terjadi kesalahan server" });
+        }
+    },
+
+    restore: async (req, res) => {
+        try {
+            const { id } = req.params;
+            const [result] = await Model1a1.restore(id);
+            if (result.affectedRows === 0) {
+                return res.status(404).json({ success: false, message: "Data tidak ditemukan atau belum dihapus." });
+            }
+            res.status(200).json({ success: true, message: "Data pimpinan berhasil dipulihkan!" });
+        } catch (error) {
+            res.status(500).json({ success: false, message: error.message });
+        }
+    },
+
     exportExcel: async (req, res) => {
         try {
             const data = await Model1a1.findAll();

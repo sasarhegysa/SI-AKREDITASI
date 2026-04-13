@@ -25,6 +25,10 @@ router.put('/:id', controller1a1.update);
 router.delete('/:id', controller1a1.destroy);
 router.delete('/hard/:id', controller1a1.hardDestroy);
 
+// 4.1. Endpoint Trash Data & Restore
+router.get('/data/deleted', controller1a1.deletedList);
+router.put('/restore/:id', controller1a1.restore);
+
 // 5. Endpoint Export Excel
 // Catatan: Letakkan di atas rute yang menggunakan params jika ada konflik
 router.get('/export', controller1a1.exportExcel);

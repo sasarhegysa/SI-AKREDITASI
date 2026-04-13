@@ -109,7 +109,33 @@ const Model1a1 = {
     hardDelete: async (id) => {
         const sql = "DELETE FROM `1a1_pimpinan_dan_tupoksi` WHERE id_pimpinan = ?";
         return await db.execute(sql, [id]);
-}
+    },
+
+    findDeleted: async () => {
+        const sql = `
+            SELECT 
+                t.id_pimpinan,
+                IF(uk.nama_unit = 'PRODI', CONCAT('PRODI ', pr.nama_prodi), uk.nama_unit) AS nama_unit_display,
+                p.nama_lengkap, t.periode_mulai, t.periode_selesai,
+                p.pendidikan_terakhir, jf.nama_jafung, t.tupoksi, t.sks_jabatan,
+                t.deleted_at
+            FROM 1a1_pimpinan_dan_tupoksi t
+            JOIN pegawai p ON t.id_pegawai = p.id_pegawai
+            JOIN unit_kerja uk ON p.id_unit = uk.id_unit
+            LEFT JOIN dosen d ON p.id_pegawai = d.id_pegawai
+            LEFT JOIN prodi pr ON d.id_prodi = pr.id_prodi
+            LEFT JOIN jabatan_fungsional jf ON t.id_jafung = jf.id_jafung
+            WHERE t.deleted_at IS NOT NULL
+            ORDER BY t.deleted_at DESC
+        `;
+        const [rows] = await db.execute(sql);
+        return rows;
+    },
+
+    restore: async (id) => {
+        const sql = "UPDATE `1a1_pimpinan_dan_tupoksi` SET deleted_at = NULL, deleted_by = NULL WHERE id_pimpinan = ?";
+        return await db.execute(sql, [id]);
+    }
 };
 
 module.exports = Model1a1;

@@ -5,6 +5,9 @@ require('dotenv').config();
 // 1. Import Routes (IKU: Pengembangan RESTful API)
 const authRoutes = require('./routes/authRoutes');
 
+// Import Routes Master
+const pegawaiRoutes = require('./routes/master/pegawaiRoutes');
+
 // Import Routes Upps
 const route1a1 = require('./routes/upps/1a1_pimpinan_dan_tupoksi');
 const route1a4 = require('./routes/upps/1a4_beban_dtpr');
@@ -21,6 +24,9 @@ app.use(express.json());
 
 // 3. Definisi Route Utama
 app.use('/api/auth', authRoutes);
+
+// Master Routes
+app.use('/api/master/pegawai', pegawaiRoutes);
 
 // Routes Upps
 app.use('/api/upps/1a1-pimpinan', route1a1); 
