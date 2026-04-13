@@ -4,11 +4,15 @@ require('dotenv').config();
 
 // 1. Import Routes (IKU: Pengembangan RESTful API)
 const authRoutes = require('./routes/authRoutes');
+
+// Import Routes Upps
 const route1a1 = require('./routes/upps/1a1_pimpinan_dan_tupoksi');
 const route1a4 = require('./routes/upps/1a4_beban_dtpr');
 const route3a3 = require('./routes/upps/3a3_pengembangan_dtpr');
-const route6 = require('./routes/upps/6_visi_misi.js');
+const route6 = require('./routes/upps/6_visi_misi');
 
+// import Routes Tpm
+const route1b = require('./routes/tpm/1b_unit_spmi');
 const app = express();
 
 // 2. Middleware Global
@@ -17,10 +21,15 @@ app.use(express.json());
 
 // 3. Definisi Route Utama
 app.use('/api/auth', authRoutes);
+
+// Routes Upps
 app.use('/api/upps/1a1-pimpinan', route1a1); 
 app.use('/api/upps/1a4-beban', route1a4);
-app.use('/api/upps/3a3-pengembangan', route3a3)
+app.use('/api/upps/3a3-pengembangan', route3a3);
 app.use('/api/upps/6-visi-misi', route6);
+
+// Routes Tpm
+app.use('/api/tpm/1b-spmi', route1b);
 
 // 4. Root Endpoint (Checking Status)
 app.get('/', (req, res) => {
