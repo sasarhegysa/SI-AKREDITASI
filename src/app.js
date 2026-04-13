@@ -22,6 +22,9 @@ const route6 = require('./routes/upps/6_visi_misi');
 const route1b = require('./routes/tpm/1b_unit_spmi');
 const app = express();
 
+//import Routes Keuangan
+const route1a2 = require('./routes/keuangan/1a2_sumber_pendanaan');
+
 // 2. Middleware Global
 app.use(cors()); 
 app.use(express.json()); 
@@ -44,6 +47,9 @@ app.use('/api/upps/6-visi-misi', route6);
 
 // Routes Tpm
 app.use('/api/tpm/1b-spmi', route1b);
+
+// Routes Keuangan
+app.use('/api/keuangan/1a2-sumber-pendanaan', route1a2);
 
 // 4. Root Endpoint (Checking Status)
 app.get('/', (req, res) => {
