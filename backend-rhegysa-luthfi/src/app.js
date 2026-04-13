@@ -7,6 +7,10 @@ const authRoutes = require('./routes/authRoutes');
 
 // Import Routes Master
 const pegawaiRoutes = require('./routes/master/pegawaiRoutes');
+const dosenRoutes = require('./routes/master/dosenRoutes');
+const tendikRoutes = require('./routes/master/tendikRoutes');
+const userRoutes = require('./routes/master/userRoutes');
+const prodiRoutes = require('./routes/master/prodiRoutes');
 
 // Import Routes Upps
 const route1a1 = require('./routes/upps/1a1_pimpinan_dan_tupoksi');
@@ -27,6 +31,10 @@ app.use('/api/auth', authRoutes);
 
 // Master Routes
 app.use('/api/master/pegawai', pegawaiRoutes);
+app.use('/api/master/dosen', dosenRoutes);
+app.use('/api/master/tendik', tendikRoutes);
+app.use('/api/master/users', userRoutes);
+app.use('/api/master/prodi', prodiRoutes);
 
 // Routes Upps
 app.use('/api/upps/1a1-pimpinan', route1a1); 

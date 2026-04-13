@@ -13,10 +13,6 @@ router.use(verifyToken, authorize(UNITS.ADMIN));
 // Get All Active Data
 router.get('/', pegawaiController.index);
 
-// Get All Soft Deleted Data
-// Peringatan: Harus diletakkan di atas rute '/:id' untuk menghindari salah pembacaan ID
-router.get('/deleted', pegawaiController.deletedList);
-
 // Get Data by ID
 router.get('/:id', pegawaiController.show);
 
@@ -26,13 +22,7 @@ router.post('/', pegawaiController.store);
 // Update Data
 router.put('/:id', pegawaiController.update);
 
-// Soft Delete
-router.delete('/:id', pegawaiController.destroy);
-
 // Hard Delete
-router.delete('/hard/:id', pegawaiController.hardDestroy);
-
-// Restore Soft Deleted Data
-router.put('/restore/:id', pegawaiController.restore);
+router.delete('/:id', pegawaiController.destroy);
 
 module.exports = router;

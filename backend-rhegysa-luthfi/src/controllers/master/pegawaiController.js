@@ -20,21 +20,6 @@ exports.index = async (req, res) => {
     }
 };
 
-// 1b. Get All Soft Deleted Data
-exports.deletedList = async (req, res) => {
-    try {
-        const data = await Pegawai.getDeleted();
-        res.json({
-            success: true,
-            message: 'Berhasil mengambil data pegawai (Sampah/Terhapus).',
-            data: data
-        });
-    } catch (error) {
-        console.error('[Error GET Deleted Pegawai]', error);
-        res.status(500).json({ success: false, message: 'Gagal mengambil data pegawai.', error: error.message });
-    }
-};
-
 // 2. Get Data by ID
 exports.show = async (req, res) => {
     try {
@@ -42,7 +27,7 @@ exports.show = async (req, res) => {
         const data = await Pegawai.getById(id);
 
         if (!data) {
-            return res.status(404).json({ success: false, message: 'Data pegawai tidak ditemukan (atau sudah dihapus).' });
+            return res.status(404).json({ success: false, message: 'Data pegawai tidak ditemukan.' });
         }
 
         res.json({
@@ -92,7 +77,7 @@ exports.update = async (req, res) => {
 
         const checkData = await Pegawai.getById(id);
         if (!checkData) {
-            return res.status(404).json({ success: false, message: 'Data pegawai tidak ditemukan atau sudah dihapus.' });
+            return res.status(404).json({ success: false, message: 'Data pegawai tidak ditemukan.' });
         }
 
         await Pegawai.update(id, {
@@ -106,50 +91,19 @@ exports.update = async (req, res) => {
     }
 };
 
-// 5. Soft Delete Data
+// 5. Hard Delete Data
 exports.destroy = async (req, res) => {
     try {
         const { id } = req.params;
-        // Asumsi middleware auth menyimpan .id_user di objek req.user
-        // Jika tidak, gunakan dummy/null terlebih dahulu
-        const userId = req.user ? req.user.id_user : null;
-
+        
         const checkData = await Pegawai.getById(id);
         if (!checkData) return res.status(404).json({ success: false, message: 'Data pegawai tidak ditemukan.' });
 
-        await Pegawai.softDelete(id, userId);
-
-        res.json({ success: true, message: 'Data pegawai berhasil dipindahkan ke tempat sampah (Soft Delete).' });
-    } catch (error) {
-        console.error('[Error Soft DELETE Pegawai]', error);
-        res.status(500).json({ success: false, message: 'Gagal menghapus data pegawai.', error: error.message });
-    }
-};
-
-// 6. Hard Delete Data
-exports.hardDestroy = async (req, res) => {
-    try {
-        const { id } = req.params;
         await Pegawai.hardDelete(id);
-        res.json({ success: true, message: 'Data pegawai berhasil dihapus secara permanen (Hard Delete).' });
-    } catch (error) {
-        console.error('[Error Hard DELETE Pegawai]', error);
-        res.status(500).json({ success: false, message: 'Gagal menghapus data secara permanen.', error: error.message });
-    }
-};
 
-// 7. Restore Data
-exports.restore = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const affectedRows = await Pegawai.restore(id);
-        
-        if (affectedRows === 0) {
-            return res.status(404).json({ success: false, message: 'Gagal memulihkan. ID tidak ada atau data memang tidak dalam kondisi terhapus.' });
-        }
-        res.json({ success: true, message: 'Data pegawai berhasil dipulihkan (Restore).' });
+        res.json({ success: true, message: 'Data pegawai berhasil dihapus permanen.' });
     } catch (error) {
-        console.error('[Error Restore Pegawai]', error);
-        res.status(500).json({ success: false, message: 'Gagal memulihkan data pegawai.', error: error.message });
+        console.error('[Error DELETE Pegawai]', error);
+        res.status(500).json({ success: false, message: 'Gagal menghapus data pegawai.', error: error.message });
     }
 };
