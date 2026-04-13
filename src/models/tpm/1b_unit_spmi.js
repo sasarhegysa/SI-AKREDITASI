@@ -2,16 +2,12 @@ const db = require('../../config/db');
 
 /**
  * Model Tabel 1.B Unit SPMI dan SDM
- * Versi Robust: Menghindari Error 500 dengan LEFT JOIN & COALESCE
- * Disesuaikan agar sinkron dengan variabel di Frontend (nama_unit)
+ * Dikelola oleh TPM
+ * Update: Menambahkan kolom jenis_unit (VARCHAR) sesuai request Rhegysa
  */
 const Model1b = {
+    // 1. Ambil data aktif
     findAll: async (id_tahun) => {
-        /**
-         * Perbaikan:
-         * 1. Mengubah alias 'nama_unit_spmi' menjadi 'nama_unit' agar tidak undefined di dashboard.
-         * 2. Menggunakan CONCAT() karena standar MySQL menggunakan fungsi tersebut untuk penggabungan teks.
-         */
         const sql = `
             SELECT 
                 s.*, 
@@ -26,6 +22,7 @@ const Model1b = {
         return rows;
     },
 
+    // 2. Ambil data sampah
     findTrash: async (id_tahun) => {
         const sql = `
             SELECT 
@@ -43,12 +40,13 @@ const Model1b = {
         const totalAuditor = (parseInt(data.auditor_certified) || 0) + (parseInt(data.auditor_non_certified) || 0);
         const sql = `
             INSERT INTO \`1b_unit_spmi_dan_sdm\` 
-            (dokumen_spmi, jumlah_auditor, auditor_certified, auditor_non_certified, 
+            (jenis_unit, dokumen_spmi, jumlah_auditor, auditor_certified, auditor_non_certified, 
              frekuensi_audit, bukti_certified_auditor, laporan_audit, 
              unit_kerja_id_unit, tahun_akademik_id_tahun, created_by) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `;
         return await db.execute(sql, [
+            data.jenis_unit, // Disimpan sebagai VARCHAR, bebas diisi PT/UPPS dari frontend
             data.dokumen_spmi, totalAuditor, data.auditor_certified, data.auditor_non_certified,
             data.frekuensi_audit, data.bukti_certified_auditor, data.laporan_audit,
             data.unit_kerja_id_unit, data.tahun_akademik_id_tahun, data.created_by
@@ -59,14 +57,14 @@ const Model1b = {
         const totalAuditor = (parseInt(data.auditor_certified) || 0) + (parseInt(data.auditor_non_certified) || 0);
         const sql = `
             UPDATE \`1b_unit_spmi_dan_sdm\` 
-            SET dokumen_spmi = ?, jumlah_auditor = ?, auditor_certified = ?, 
+            SET jenis_unit = ?, dokumen_spmi = ?, jumlah_auditor = ?, auditor_certified = ?, 
                 auditor_non_certified = ?, frekuensi_audit = ?, 
                 bukti_certified_auditor = ?, laporan_audit = ?, 
                 unit_kerja_id_unit = ?, updated_by = ?
             WHERE id_unit_spmi = ?
         `;
         return await db.execute(sql, [
-            data.dokumen_spmi, totalAuditor, data.auditor_certified, data.auditor_non_certified,
+            data.jenis_unit, data.dokumen_spmi, totalAuditor, data.auditor_certified, data.auditor_non_certified,
             data.frekuensi_audit, data.bukti_certified_auditor, data.laporan_audit,
             data.unit_kerja_id_unit, data.updated_by, id
         ]);

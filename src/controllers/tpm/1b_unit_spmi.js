@@ -93,45 +93,20 @@ const controller1b = {
             const workbook = new ExcelJS.Workbook();
             const worksheet = workbook.addWorksheet('1.B SPMI');
 
-            // 1. Judul Utama
+            // Header Judul & Tabel
             worksheet.mergeCells('A1:I1');
-            const title = worksheet.getCell('A1');
-            title.value = 'Tabel 1.B Tabel Unit SPMI dan SDM';
-            title.font = { bold: true, size: 12 };
-            title.alignment = { horizontal: 'center' };
-
-            // 2. Header Tabel (Sesuai Gambar)
-            const headerRow = worksheet.getRow(2);
-            headerRow.values = [
-                'Unit SPMI',
-                'Nama Unit SPMI',
-                'Dokumen SPMI',
-                'Jumlah Auditor Mutu Internal',
-                'Certified',
-                'Non Certified',
-                'Frekuensi audit/monev per tahun',
-                'Bukti Certified Auditor',
-                'Laporan Audit'
+            worksheet.getCell('A1').value = 'Tabel 1.B Tabel Unit SPMI dan SDM';
+            worksheet.getRow(2).values = [
+                'Unit SPMI', 'Nama Unit SPMI', 'Dokumen SPMI', 
+                'Jumlah Auditor Mutu Internal', 'Certified', 'Non Certified', 
+                'Frekuensi audit/monev per tahun', 'Bukti Certified Auditor', 'Laporan Audit'
             ];
 
-            // Styling Header
-            headerRow.eachCell((cell) => {
-                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'BFBFBF' } };
-                cell.font = { bold: true };
-                cell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
-                cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-            });
-            headerRow.height = 40;
-
-            // 3. Isi Data
+            // Isi Data
             data.forEach((item) => {
-                // Logika penentuan Unit SPMI (PT/UPPS) sederhana
-                // Jika ID Unit ganjil diasumsikan UPPS, genap PT (atau sesuaikan dengan field unit_kerja kamu)
-                const jenisUnit = item.unit_kerja_id_unit % 2 === 0 ? 'PT' : 'UPPS';
-
-                const row = worksheet.addRow([
-                    jenisUnit,
-                    item.nama_unit_spmi,
+                worksheet.addRow([
+                    item.jenis_unit, // <--- Sekarang ambil langsung dari database (PT/UPPS)
+                    item.nama_unit,
                     item.dokumen_spmi,
                     item.jumlah_auditor,
                     item.auditor_certified,
@@ -140,28 +115,24 @@ const controller1b = {
                     item.bukti_certified_auditor,
                     item.laporan_audit
                 ]);
-
-                // Styling Baris Data (Kuning sesuai standar LKPS di gambar)
-                row.eachCell((cell) => {
-                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFF00' } };
-                    cell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
-                    cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-                });
             });
 
-            // Set Lebar Kolom
-            worksheet.columns = [
-                { width: 10 }, { width: 25 }, { width: 25 }, 
-                { width: 15 }, { width: 12 }, { width: 12 }, 
-                { width: 15 }, { width: 25 }, { width: 25 }
-            ];
+            // Styling (Kuning & Border)
+            worksheet.eachRow((row, rowNumber) => {
+                if (rowNumber > 2) {
+                    row.eachCell(cell => {
+                        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFF00' } };
+                        cell.border = { top:{style:'thin'}, left:{style:'thin'}, bottom:{style:'thin'}, right:{style:'thin'} };
+                    });
+                }
+            });
 
             res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
             res.setHeader('Content-Disposition', 'attachment; filename=Tabel_1B_SPMI.xlsx');
             await workbook.xlsx.write(res);
             res.end();
         } catch (error) {
-            res.status(500).send("Gagal ekspor: " + error.message);
+            res.status(500).send(error.message);
         }
     }
 };
